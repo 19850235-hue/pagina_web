@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Tienda de Ropa - WhatsApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #111;
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .contenedor-principal {
+            display: flex;
+            max-width: 1200px;
+            margin: 2rem auto;
+            gap: 2rem;
+            padding: 0 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Catálogo de Ropa */
+        .seccion-productos {
+            flex: 3;
+            min-width: 300px;
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tarjeta-producto {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .producto-imagen {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            background-color: #eaeaea;
+        }
+
+        .producto-info {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .producto-precio {
+            color: #ff4757;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .btn-agregar {
+            background-color: #111;
+            color: white;
+            border: none;
+            padding: 0.6rem;
+            width: 100%;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-agregar:hover { background-color: #ff4757; }
+
+        /* Carrito Lateral */
+        .seccion-carrito {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+
+        .item-carrito {
+            display: flex;
+            flex-direction: column;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-quitar {
+            background-color: #fff;
+            color: #ff4757;
+            border: 1px solid #ff4757;
+            padding: 0.3rem 0.5rem;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: 0.2s;
+            width: fit-content;
+            align-self: flex-end;
+        }
+
+        .btn-quitar:hover { background-color: #ff4757; color: white; }
+
+        /* Zona de Opciones de Pago */
+        .opciones-pago {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+        }
+
+        .opciones-pago label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .opciones-pago select {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            font-size: 0.95rem;
+        }
+
+        .total-seccion {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #111;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Botón estilo WhatsApp */
+        .btn-pagar {
+            background-color: #25D366; /* Verde Oficial de WhatsApp */
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            width: 100%;
+            margin-top: 1rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .btn-pagar:hover { background-color: #128C7E; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ModaVibe - Tienda Oficial</h1>
+    </header>
+
+    <div class="contenedor-principal">
+        <main class="seccion-productos">
+            <div class="productos-grid" id="contenedor-productos"></div>
+        </main>
+
+        <aside class="seccion-carrito">
+            <h3>Tu Carrito</h3>
+            <div id="lista-carrito">
+                <p style="color: #666; margin-top: 1rem;">El carrito está vacío.</p>
+            </div>
+
+            <div class="opciones-pago">
+                <label for="banco-seleccionado">Selecciona tu Banco:</label>
+                <select id="banco-seleccionado">
+                    <option value="Banco Agricola">Banco Agrícola</option>
+                    <option value="Banco Cuscatlan">Banco Cuscatlán</option>
+                    <option value="Banco Davivienda">Banco Davivienda</option>
+                    <option value="Transferencia BAC">BAC Credomatic</option>
+                </select>
+            </div>
+
+            <div class="total-seccion">
+                <span>Total:</span>
+                <span id="precio-total">$0.00</span>
+            </div>
+            <button class="btn-pagar" onclick="enviarAWhatsApp()">Pedir por WhatsApp</button>
+        </aside>
+    </div>
+
+    <script>
+        // ==========================================
+        //  ZONA PARA PONER LAS IMÁGENES Y PRENDAS
+        // ==========================================
+// ==========================================
+//  ZONA PARA PONER LAS IMÁGENES Y PRENDAS
+// ==========================================
+const productos = [
+    { 
+        id: 1, 
+        nombre: "Camiseta Oversize Negra", 
+        precio: 25.00, 
+        imagen: "over_negra.png" 
+    },
+    { 
+        id: 2, 
+        nombre: "Jeans Baggy Azul", 
+        precio: 45.00, 
+        imagen: "baggy_azul.png" 
+    },
+    { 
+        id: 3, 
+        nombre: "Sudadera con Capucha", 
+        precio: 40.00, 
+        imagen: "sudara.png" 
+    },
+    { 
+        id: 4, 
+        nombre: "Gorra Urbana", 
+        precio: 15.00, 
+        imagen: "gorra.png" 
+    }
+];
+
+        let carrito = [];
+
+        const contenedorProductos = document.getElementById('contenedor-productos');
+        const listaCarrito = document.getElementById('lista-carrito');
+        const precioTotal = document.getElementById('precio-total');
+
+        function mostrarProductos() {
+            productos.forEach(producto => {
+                const tarjeta = document.createElement('div');
+                tarjeta.classList.add('tarjeta-producto');
+                tarjeta.innerHTML = `
+                    <img src="${producto.imagen}" alt="${producto.nombre}" class="producto-imagen" onerror="this.src='https://via.placeholder.com/250x280?text=Tu+Foto+Aquí'">
+                    <div class="producto-info">
+                        <h3>${producto.nombre}</h3>
+                        <p class="producto-precio">$${producto.precio.toFixed(2)}</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito(${producto.id})">Agregar al Carrito</button>
+                    </div>
+                `;
+                contenedorProductos.appendChild(tarjeta);
+            });
+        }
+
+        function agregarAlCarrito(id) {
+            const producto = productos.find(p => p.id === id);
+            if (producto) {
+                carrito.push({ ...producto, cartId: Date.now() + Math.random() });
+                actualizarCarrito();
+            }
+        }
+
+        function eliminarDelCarrito(cartId) {
+            carrito = carrito.filter(item => item.cartId !== cartId);
+            actualizarCarrito();
+        }
+
+        function actualizarCarrito() {
+            listaCarrito.innerHTML = "";
+            if (carrito.length === 0) {
+                listaCarrito.innerHTML = '<p style="color: #666; margin-top: 1rem;">El carrito está vacío.</p>';
+                precioTotal.textContent = "$0.00";
+                return;
+            }
+
+            let total = 0;
+            carrito.forEach(item => {
+                total += item.precio;
+                const div = document.createElement('div');
+                div.classList.add('item-carrito');
+                div.innerHTML = `
+                    <div class="info-item">
+                        <span>${item.nombre}</span>
+                        <strong>$${item.precio.toFixed(2)}</strong>
+                    </div>
+                    <button class="btn-quitar" onclick="eliminarDelCarrito(${item.cartId})">Quitar del carrito</button>
+                `;
+                listaCarrito.appendChild(div);
+            });
+
+            precioTotal.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // ==========================================
+        //  CONFIGURACIÓN DE ENVÍO A WHATSAPP
+        // ==========================================
+        function enviarAWhatsApp() {
+            if (carrito.length === 0) {
+                alert("Por favor, agrega ropa al carrito antes de hacer el pedido.");
+                return;
+            }
+
+            // 1. REEMPLAZA ESTE NÚMERO POR EL TUYO REAL (Incluye el código de país, ej: 503 para El Salvador)
+            const tuNumeroTelefono = "50375918382"; 
+
+            // 2. Obtener datos seleccionados por el cliente
+            const banco = document.getElementById('banco-seleccionado').value;
+            const total = precioTotal.textContent;
+
+            // 3. Crear el listado de ropa en texto legible
+            let listaPrendasTexto = "";
+            carrito.forEach((item, index) => {
+                listaPrendasTexto += `${index + 1}. ${item.nombre} ($${item.precio.toFixed(2)})\n`;
+            });
+
+            // 4. Armar el mensaje completo para WhatsApp
+            const mensaje = `Olá, me gustaría hacer un pedido:\n\n` +
+                            `*Prendas:* \n${listaPrendasTexto}\n` +
+                            `*Banco para depósito:* ${banco}\n` +
+                            `*Total a pagar:* ${total}\n\n` +
+                            `A continuación te envío el comprobante de pago.`;
+
+            // 5. Codificar el texto para que internet lo entienda y abrir el enlace
+            const urlWhatsApp = `https://wa.me/${tuNumeroTelefono}?text=${encodeURIComponent(mensaje)}`;
+            
+            // Abrir WhatsApp en pestaña nueva
+            window.open(urlWhatsApp, '_blank');
+
+            // Limpiar carrito después de enviar el pedido
+            carrito = [];
+            actualizarCarrito();
+        }
+
+        mostrarProductos();
+    </script>
+</body>
+</html>
